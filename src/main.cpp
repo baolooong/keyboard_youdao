@@ -1,5 +1,6 @@
 #include <Arduino.h>
-#include <HID-Project.h>
+#include <Keyboard.h>
+#include <MultiReport/Consumer.h>
 #include <string.h>
 
 struct MatrixPin {
@@ -85,7 +86,7 @@ const KeyMapping keyMappings[] = {
     {7, 6, ACTION_VOLUME_DOWN, 0},
     {7, 5, ACTION_ASCII, ' '},
     {6, 4, ACTION_HID, KEY_ESC},
-    {6, 2, ACTION_HID, KEY_ENTER},
+    {6, 2, ACTION_HID, KEY_RETURN},
     {6, 6, ACTION_HID, KEY_UP_ARROW},
     {5, 1, ACTION_HID, KEY_DOWN_ARROW},
     {6, 1, ACTION_HID, KEY_LEFT_ARROW},
@@ -149,16 +150,16 @@ const KeyMapping *findKeyMapping(uint8_t row, uint8_t column,
 void pressKey(const KeyMapping &key) {
   switch (key.action) {
   case ACTION_ASCII:
-    BootKeyboard.press(key.code);
+    Keyboard.press(key.code);
     break;
   case ACTION_HID:
-    BootKeyboard.press(static_cast<KeyboardKeycode>(key.code));
+    Keyboard.press(key.code);
     break;
   case ACTION_LANG:
-    BootKeyboard.press(KEY_LEFT_CTRL);
-    BootKeyboard.press(KEY_SPACE);
-    BootKeyboard.release(KEY_SPACE);
-    BootKeyboard.release(KEY_LEFT_CTRL);
+    Keyboard.press(KEY_LEFT_CTRL);
+    Keyboard.press(' ');
+    Keyboard.release(' ');
+    Keyboard.release(KEY_LEFT_CTRL);
     break;
   case ACTION_VOLUME_UP:
     Consumer.press(MEDIA_VOLUME_UP);
@@ -172,10 +173,10 @@ void pressKey(const KeyMapping &key) {
 void releaseKey(const KeyMapping &key) {
   switch (key.action) {
   case ACTION_ASCII:
-    BootKeyboard.release(key.code);
+    Keyboard.release(key.code);
     break;
   case ACTION_HID:
-    BootKeyboard.release(static_cast<KeyboardKeycode>(key.code));
+    Keyboard.release(key.code);
     break;
   case ACTION_VOLUME_UP:
     Consumer.release(MEDIA_VOLUME_UP);
@@ -204,11 +205,23 @@ void updateKeyStates(bool sampledState[DRIVE_COUNT][READ_COUNT],
         bool ambiguous;
         const KeyMapping *key = findKeyMapping(row, column, ambiguous);
         if (key != NULL) {
+          if (Serial) {
+            Serial.print(F("Key row "));
+            Serial.print(row);
+            Serial.print(F(", column "));
+            Serial.print(column);
+            Serial.println(sampled ? F(" pressed") : F(" released"));
+          }
           if (sampled) {
             pressKey(*key);
           } else {
             releaseKey(*key);
           }
+        } else if (ambiguous && sampled && Serial) {
+          Serial.print(F("Ignored ambiguous key at row "));
+          Serial.print(row);
+          Serial.print(F(", column "));
+          Serial.println(column);
         }
       }
     }
@@ -217,7 +230,8 @@ void updateKeyStates(bool sampledState[DRIVE_COUNT][READ_COUNT],
 
 void setup() {
   setMatrixPinsToInputPullup();
-  BootKeyboard.begin();
+  Serial.begin(115200);
+  Keyboard.begin();
   Consumer.begin();
 }
 
