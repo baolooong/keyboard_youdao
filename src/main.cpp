@@ -64,7 +64,7 @@ const KeyMapping keyMappings[] = {
     {5, 5, ACTION_ASCII, 'k'},
     {6, 7, ACTION_ASCII, 'l'},
     {0, 2, ACTION_ASCII, 'm'},
-    {2, 0, ACTION_ASCII, 'n'},
+    {0, 1, ACTION_ASCII, 'n'},
     {6, 3, ACTION_ASCII, 'o'},
     {7, 3, ACTION_ASCII, 'p'},
     {2, 5, ACTION_ASCII, 'q'},
