@@ -98,8 +98,10 @@ pio device monitor -b 115200
 ## 硬件
 
 固件使用 ATmega32U4 内部上拉电阻作为矩阵输入，并逐根拉低扫描线。由于校准报告只记录每个按键对应的引脚对，没有记录导通方向，固件会正反方向扫描。(可以再优化)
+![1](image/README/零件1.PNG)
+![2](image/README/1796292719060.png)
 
-![1796292719060](image/README/1796292719060.png)
+[下载完整硬件原理图（PDF）](hardware/SCH_Schematic1_2026-12-03.pdf)
 
 ## 项目文件
 
