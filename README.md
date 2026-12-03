@@ -1,61 +1,63 @@
-# Youdao USB Matrix Keyboard
+# 有道 USB 矩阵键盘
 
-This PlatformIO project turns a 40-key matrix keyboard into a USB HID keyboard using an ATmega32U4 board (tested with the Arduboy). The original matrix calibration program is kept in `calibration/main.cpp`.
+这是一个基于 PlatformIO 的 40 键矩阵键盘固件，可将 ATmega32U4 开发板（已在 Arduboy 上测试）作为 USB HID 键盘使用。原矩阵校准程序保留在 `calibration/main.cpp`。
 
-## Features
+## 功能
 
-- Sends 26 letters and mapped function keys as USB keyboard input.
-- Supports Caps Lock, Backspace, Shift, Space, Escape, Enter, and arrow keys.
-- Sends Ctrl+Space for the language-switch key.
-- Uses the former Volume Up key as a held Ctrl modifier; Volume Down remains a Consumer Control key.
-- Scans the matrix in both directions and debounces key transitions.
-- Holds keys until release so the operating system can repeat letters, Backspace, arrows, and other repeatable keys. Caps Lock sends a single tap.
-- Provides Shift symbol and language-key function-key layers.
-- Prints detected key row/column events to the USB serial port at 115200 baud.
+- 支持 26 个字母及已映射的功能键。
+- 支持 Caps Lock、Backspace、Shift、空格、Esc、回车和方向键。
+- 单独按中英键发送 Ctrl+Space 切换输入法。
+- 原“音量+”键改为 Ctrl 修饰键；“音量-”仍发送媒体音量控制。
+- 矩阵正反两个方向扫描，并对按键状态进行消抖。
+- 字母、Backspace、方向键等按住时保持按下，松开后释放；Caps Lock 为单次触发。
+- 支持 Shift 符号层和中英键功能键层。
+- 通过 115200 波特率串口输出检测到的行列事件。
 
-## Build and upload
+## 编译与烧录
 
-Open the project in VS Code with PlatformIO installed, then build and upload:
+在 VS Code 中打开项目，并安装 PlatformIO。编译和烧录命令：
 
 ```sh
 pio run
 pio run -t upload
 ```
 
-If more than one serial device is connected, specify the board's port, for example:
+如果连接了多个串口设备，请指定开发板的端口，例如：
 
 ```sh
 pio run -t upload --upload-port COM20
 ```
 
-The project targets the Arduino Leonardo board definition in `platformio.ini`. This provides the ATmega32U4/USB HID configuration used by the firmware.
+`platformio.ini` 使用 Arduino Leonardo 板卡定义，以配置 ATmega32U4 和 USB HID。
 
-To see key scan diagnostics:
+查看按键扫描日志：
 
 ```sh
 pio device monitor -b 115200
 ```
 
-Click a text field on the computer before testing; key presses are sent as USB keyboard input to the currently focused application.
+测试 USB 键盘输入时，请先在电脑上将焦点放到文本框或其他目标应用中。
 
-## Key combinations
+## 组合键
 
-Press and hold the modifier first, then press the mapped key. The modified key stays held until released, so host key repeat applies where supported.
+先按住修饰键，再按对应的按键。组合键会保持按下状态直到松开；支持按住重复的按键由操作系统控制重复速度。
 
-| Modifier + key | Output |
+| 组合 | 输出 |
 |---|---|
 | Shift + Q/W/E/R/T/Y/U/I/O/P | 1/2/3/4/5/6/7/8/9/0 |
 | Shift + A/S/D/F/G/H/J/K/L | `~` / `@` / `#` / `$` / `%` / `&` / `*` / `(` / `)` |
-| Shift + Z/X/C/V/B/N/M/Comma | `` ` `` / `/` / `-` / `_` / `:` / `;` / `?` / `.` |
-| Language + Q/W/E/R/T/Y/U/I/O/P | F1/F2/F3/F4/F5/F6/F7/F8/F9/F10 |
+| Shift + Z/X/C/V/B/N/M/逗号 | `` ` `` / `/` / `-` / `_` / `:` / `;` / `?` / `.` |
+| 中英 + Q/W/E/R/T/Y/U/I/O/P | F1/F2/F3/F4/F5/F6/F7/F8/F9/F10 |
 
-Tap the Language key by itself to send Ctrl+Space. Its action is deferred until release so the firmware can distinguish a tap from a combination. These custom Shift mappings replace normal uppercase letters for the listed keys.
+单独按中英键会发送 Ctrl+Space。固件会在中英键松开时判断它是单独按下还是用于组合键。上表列出的 Shift 组合会输出自定义符号，而不是大写字母。
 
-## Matrix wiring
+“音量+”键现作为 Ctrl 修饰键使用：按住该键，再按其他按键即可使用 Ctrl 组合；它不再调高音量。
 
-The firmware uses these logical groups, in array order:
+## 矩阵引脚
 
-| Index | Drive / row pin | Read / column pin |
+固件按以下顺序使用两组逻辑引脚：
+
+| 序号 | 驱动/行引脚 | 读取/列引脚 |
 |---:|---|---|
 | 0 | PB0 | PB4 |
 | 1 | PB1 | PB5 |
@@ -66,11 +68,11 @@ The firmware uses these logical groups, in array order:
 | 6 | PD1 | PC6 |
 | 7 | PD2 | PC7 |
 
-These are firmware scan groups, not labels printed on the keyboard. For example, `a` is mapped to the PB2–PC6 switch contact (row 2, column 6).
+这是扫描程序采用的逻辑分组，不一定是键盘上标注的行列。例如，`a` 键连接 PB2 和 PC6（第 2 行、第 6 列）。
 
-The key-to-wire pairs used by the current mapping are:
+当前键位与接线对应如下：
 
-| Key | Wire pair | Key | Wire pair |
+| 按键 | 引脚对 | 按键 | 引脚对 |
 |---|---|---|---|
 | a | PB2–PC6 | n | PB0–PB5 |
 | b | PB3–PB5 | o | PD1–PD3 |
@@ -86,21 +88,21 @@ The key-to-wire pairs used by the current mapping are:
 | l | PD1–PC7 | y | PB0–PD7 |
 | m | PB0–PB6 | z | PB2–PB5 |
 | Caps Lock | PB1–PD7 | Backspace | PB4–PD0 |
-| Language | PD2–PC7 | Shift | PB7–PC6 |
-| Ctrl (former Volume +) | PB6–PD2 | Volume - | PD2–PC6 |
-| Space | PD2–PD7 | Esc | PD1–PD5 |
-| Enter | PB6–PD1 | Up | PD1–PC6 |
-| Down | PB5–PD0 | Left | PB5–PD1 |
-| Right | PB5–PD2 | Comma | PB6–PD0 |
+| 中英 | PD2–PC7 | Shift | PB7–PC6 |
+| Ctrl（原音量+） | PB6–PD2 | 音量- | PD2–PC6 |
+| 空格 | PD2–PD7 | Esc | PD1–PD5 |
+| 回车 | PB6–PD1 | 上 | PD1–PC6 |
+| 下 | PB5–PD0 | 左 | PB5–PD1 |
+| 右 | PB5–PD2 | 逗号 | PB6–PD0 |
 
-## Electrical notes
+## 电气说明
 
-The firmware enables the ATmega32U4's internal pull-ups for matrix inputs and drives one line low at a time. The scan runs in both directions because the calibration report identifies wire pairs but does not record their electrical direction.
+固件使用 ATmega32U4 内部上拉电阻作为矩阵输入，并逐根拉低扫描线。由于校准报告只记录每个按键对应的引脚对，没有记录导通方向，固件会正反方向扫描。
 
-The firmware scan behavior does not establish whether the keyboard has per-key anti-ghosting diodes. Check the keyboard PCB or use a multimeter's diode-test mode to confirm. Without per-key diodes, pressing multiple keys at once may produce ghost or ambiguous readings.
+仅凭扫描行为无法确定键盘是否为每个按键配备了防鬼键二极管。请检查键盘电路板或使用万用表的二极管档确认。若没有逐键二极管，同时按下多个键时可能出现鬼键或误判。
 
-## Project files
+## 项目文件
 
-- `src/main.cpp` — USB keyboard firmware and key map.
-- `calibration/main.cpp` — standalone matrix calibration sketch; it is not built by the default PlatformIO environment.
-- `keyboard_test/main.cpp` — simple USB Keyboard example kept for reference.
+- `src/main.cpp`：USB 键盘固件与键位映射。
+- `calibration/main.cpp`：独立的矩阵校准程序；默认 PlatformIO 环境不会编译此文件。
+- `keyboard_test/main.cpp`：保留的 USB Keyboard 示例。
